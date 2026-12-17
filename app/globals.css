@@ -80,3 +80,6 @@
     @apply bg-background text-foreground;
   }
 }
+
+.mm-primary { @apply inline-flex items-center gap-2 bg-teal-800 hover:bg-teal-900 text-white py-2 px-4 rounded-lg font-medium disabled:opacity-50; }
+.mm-field { @apply block w-full mt-1.5 border rounded-lg p-2.5 bg-white min-w-0; }

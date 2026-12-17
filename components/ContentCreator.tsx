@@ -1,48 +1,29 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState } from "react"
+import { channels, Post, postSchema } from "@/lib/planner"
 
-export default function ContentCreator() {
-  return (
-    <div className="space-y-6">
-      <h2 className="text-3xl font-bold tracking-tight">Content Creator</h2>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Social Media Post</CardTitle>
-            <CardDescription>Create a new social media post</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Choose from various templates for different social media platforms.</p>
-          </CardContent>
-          <CardFooter>
-            <Button>Create Post</Button>
-          </CardFooter>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Blog Article</CardTitle>
-            <CardDescription>Write a new blog article</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Start with a template or from scratch to create engaging blog content.</p>
-          </CardContent>
-          <CardFooter>
-            <Button>Start Writing</Button>
-          </CardFooter>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Email Newsletter</CardTitle>
-            <CardDescription>Design an email newsletter</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Create eye-catching email newsletters to engage your audience.</p>
-          </CardContent>
-          <CardFooter>
-            <Button>Design Newsletter</Button>
-          </CardFooter>
-        </Card>
-      </div>
+type Props = { post: Post; onSave: (post: Post) => void; onCancel: () => void }
+
+export default function ContentCreator({post, onSave, onCancel}: Props) {
+  const [draft,set] = useState(post)
+  const valid = draft.title.trim() && draft.body.trim()
+  return <form className="mt-5 space-y-4 bg-white p-5 sm:p-8 border rounded-xl" onSubmit={e => {
+    e.preventDefault()
+    if (!valid) return
+    onSave(postSchema.parse({...draft, id: draft.id || crypto.randomUUID()}))
+  }}>
+    <h2 className="text-xl font-semibold">{post.id ? "Edit post" : "New post"}</h2>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <label>Channel<select className="mm-field" value={draft.channel} onChange={e=>set({...draft,channel:e.target.value as Post["channel"]})}>
+        {channels.map(c=><option key={c}>{c}</option>)}
+      </select></label>
+      <label>Publish date (optional)<input type="date" max="9999-12-31" className="mm-field" value={draft.date} onChange={e=>set({...draft,date:e.target.value})}/></label>
     </div>
-  )
+    <label className="block">Title<input autoFocus required maxLength={160} className="mm-field" value={draft.title} onChange={e=>set({...draft,title:e.target.value})}/></label>
+    <label className="block">Post text<textarea required maxLength={12000} rows={7} className="mm-field" value={draft.body} onChange={e=>set({...draft,body:e.target.value})}/></label>
+    <p className="text-sm text-slate-600">{draft.body.length} characters · {draft.body.trim().split(/\s+/).filter(Boolean).length} words</p>
+    <div className="flex gap-5">
+      <button type="submit" className="mm-primary" disabled={!valid}>Save post</button>
+      <button type="button" onClick={()=>{if(JSON.stringify(post) === JSON.stringify(draft) || window.confirm("Discard unsaved edits?")) onCancel()}}>Cancel</button>
+    </div>
+  </form>
 }
